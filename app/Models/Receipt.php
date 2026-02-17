@@ -40,4 +40,9 @@ class Receipt extends Model
     {
         return $this->belongsTo(User::class, 'checked_by');
     }
+
+    public function receiptables()
+    {
+        return $this->hasMany(\App\Models\Receiptable::class);
+    }
 }

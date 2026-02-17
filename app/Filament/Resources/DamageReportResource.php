@@ -1,0 +1,129 @@
+<?php
+
+namespace App\Filament\Resources;
+
+use App\Filament\Resources\DamageReportResource\Pages;
+use App\Filament\Resources\DamageReportResource\RelationManagers;
+use App\Models\DamageReport;
+use App\Models\Consumable;
+use App\Models\ExtraItem;
+use App\Models\Tackle;
+use Filament\Forms;
+use Filament\Forms\Form;
+use Filament\Forms\Components\Grid;
+use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Repeater;
+use Filament\Support\Enums\Alignment;
+use Filament\Resources\Resource;
+use Filament\Tables;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
+
+class DamageReportResource extends Resource
+{
+    protected static ?string $model = DamageReport::class;
+    protected static ?string $navigationGroup = 'Movements';
+    protected static ?string $navigationLabel = 'Damage Report';
+    protected static ?string $navigationIcon = 'heroicon-o-wrench';
+    protected static ?int    $navigationSort  = 28;
+
+    public static function form(Form $form): Form
+    {
+        return $form
+            ->schema([
+                RichEditor::make('description')
+                    ->label('Description of Damage')
+                    ->required(),
+
+                FileUpload::make('image_url')
+                    ->label('Upload Images (Optional) — you may select multiple files')
+                    ->image()
+                    ->multiple()
+                    ->directory('damage_reports')
+                    ->preserveFilenames()
+                    ->nullable(),
+
+                Repeater::make('items')
+                    ->relationship('damageReportables')
+                    ->label('Damaged Items (to Write-off)')
+                    ->schema([
+                        Select::make('reportable_type')
+                            ->label('Category')
+                            ->options([
+                                Consumable::class => 'Consumable',
+                                ExtraItem::class => 'Spare Part',
+                                Tackle::class => 'Tool / Equipment',
+                            ])
+                            ->reactive()
+                            ->required()
+                            ->columnSpan(1),
+
+                        Select::make('reportable_id')
+                            ->label('Item')
+                            ->options(fn (callable $get) => match ($get('reportable_type')) {
+                                Consumable::class => Consumable::orderBy('name')->pluck('name', 'id'),
+                                ExtraItem::class => ExtraItem::orderBy('name')->pluck('name', 'id'),
+                                Tackle::class => Tackle::orderBy('name')->pluck('name', 'id'),
+                                default => [],
+                            })
+                            ->searchable()
+                            ->required()
+                            ->columnSpan(1),
+
+                        TextInput::make('qty')
+                            ->label('Quantity')
+                            ->numeric()
+                            ->default(1)
+                            ->columnSpan(1),
+
+                        TextInput::make('notes')
+                            ->label('Notes')
+                            ->nullable()
+                            ->columnSpan(1),
+                    ])
+                    ->addActionAlignment(Alignment::End)
+                    ->createItemButtonLabel('+ Add Item')
+                    ->columns(4)
+                    ->columnSpan('full'),
+            ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+                //
+            ])
+            ->filters([
+                //
+            ])
+            ->actions([
+                Tables\Actions\EditAction::make(),
+            ])
+            ->bulkActions([
+                Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\DeleteBulkAction::make(),
+                ]),
+            ]);
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            //
+        ];
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => Pages\ListDamageReports::route('/'),
+            'create' => Pages\CreateDamageReport::route('/create'),
+            'edit' => Pages\EditDamageReport::route('/{record}/edit'),
+        ];
+    }
+}

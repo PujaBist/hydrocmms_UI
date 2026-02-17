@@ -52,4 +52,16 @@ class WorkOrderTemplate extends Model
     {
         return $this->belongsTo(Asset::class);
     }
+
+    // Relations for Filament form repeaters / HasMany
+    public function templateItems()
+    {
+        return $this->hasMany(\App\Models\TemplateItem::class, 'template_id');
+    }
+
+    public function templateDispatchebles()
+    {
+        return $this->hasMany(\App\Models\TemplateDispatcheble::class, 'template_id');
+    }
 }
+
