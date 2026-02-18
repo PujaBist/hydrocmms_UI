@@ -1,2 +1,4 @@
-<img src="{{ asset('images/applogobg.png') }}" alt="Logo" style="height: 4rem; margin-top: -1.5rem;">
-{{-- <p><h3 style="font-size: 1.5rem; font-weight: bold; color: #fff;">HydroCMMS Live</h3></p> --}}
+<div style="display:flex; align-items:center; gap:0.65rem;">
+    <img src="{{ asset('images/applogobg.png') }}" alt="Logo" style="height:3rem;">
+    <span style="font-size:1.15rem; font-weight:600; color:#059669; letter-spacing:0.4px;">HYDRO CMMS</span>
+</div>

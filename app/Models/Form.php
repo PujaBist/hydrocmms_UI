@@ -14,13 +14,16 @@ class Form extends Model
     protected $fillable = [
         'name',
         'description',
-        'fields',
+        // new JSON column for the form builder
+        'content',
         'version',
         'created_by_id',
     ];
 
     protected $casts = [
+        // keep `fields` for backward-compat but prefer `content`
         'fields' => 'array',
+        'content' => 'array',
     ];
 
     public function createdBy(): BelongsTo

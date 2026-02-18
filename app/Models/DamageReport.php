@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class DamageReport extends Model
@@ -16,6 +17,7 @@ class DamageReport extends Model
     protected $fillable = [
         'report_number',
         'description',
+        'image_url',
         'reported_by_id',
         'approved_by_id',
         'status',
@@ -31,5 +33,10 @@ class DamageReport extends Model
     public function approvedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'approved_by_id');
+    }
+
+    public function damageReportables(): HasMany
+    {
+        return $this->hasMany(\App\Models\DamageReportable::class);
     }
 }

@@ -18,9 +18,10 @@ class SubtenantResource extends Resource
 {
     protected static ?string $model = Client::class;
     protected static ?string $navigationGroup = 'Subscription Management';
+    protected static ?int    $navigationSort  = 42;
     protected static ?string $navigationLabel = 'Clients';
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static ?string $navigationIcon = 'heroicon-o-users';
 
     public static function form(Form $form): Form
     {

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class StoreReturn extends Model
@@ -31,5 +32,10 @@ class StoreReturn extends Model
     public function receivedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'received_by_id');
+    }
+
+    public function storeReturnables(): HasMany
+    {
+        return $this->hasMany(\App\Models\StoreReturnable::class);
     }
 }
