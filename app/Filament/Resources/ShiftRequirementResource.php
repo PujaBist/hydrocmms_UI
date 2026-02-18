@@ -17,8 +17,10 @@ class ShiftRequirementResource extends Resource
 {
     protected static ?string $model = ShiftRequirement::class;
 
+    protected static bool $shouldRegisterNavigation = false;
     protected static ?string $navigationGroup = 'Roster Management';
-    protected static ?int $navigationSort = 29;
+    protected static ?string $navigationLabel = 'Calendar View';
+    protected static ?int $navigationSort = 38;
     protected static ?string $navigationIcon = 'heroicon-o-clipboard-document-list';
 
     public static function form(Form $form): Form
@@ -38,14 +40,8 @@ class ShiftRequirementResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-            ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
-            ]);
+            ->actions([])
+            ->bulkActions([]);
     }
 
     public static function getRelations(): array
@@ -59,8 +55,6 @@ class ShiftRequirementResource extends Resource
     {
         return [
             'index' => Pages\ListShiftRequirements::route('/'),
-            'create' => Pages\CreateShiftRequirement::route('/create'),
-            'edit' => Pages\EditShiftRequirement::route('/{record}/edit'),
         ];
     }
 }

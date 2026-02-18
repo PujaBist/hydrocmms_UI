@@ -42,6 +42,21 @@ class AssetResource extends Resource
                             ->relationship('assetType', 'type_name')
                             ->searchable()
                             ->preload()
+                            ->createOptionForm([
+                                Forms\Components\TextInput::make('type_name')
+                                    ->label('Type Name')
+                                    ->required()
+                                    ->maxLength(255),
+                            ])
+                            ->createOptionUsing(function (array $data) {
+                                return \App\Models\AssetType::create($data)->getKey();
+                            })
+                            ->editOptionForm([
+                                Forms\Components\TextInput::make('type_name')
+                                    ->label('Type Name')
+                                    ->required()
+                                    ->maxLength(255),
+                            ])
                             ->nullable(),
 
                         Forms\Components\Select::make('asset_condition')
@@ -127,11 +142,7 @@ class AssetResource extends Resource
             ->actions([
                 Tables\Actions\EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
-            ]);
+            ->bulkActions([]);
     }
 
     public static function getRelations(): array

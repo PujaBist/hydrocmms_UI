@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class CorrectiveWorkOrder extends Model
@@ -61,5 +62,15 @@ class CorrectiveWorkOrder extends Model
     public function asset(): BelongsTo
     {
         return $this->belongsTo(Asset::class, 'asset_id');
+    }
+
+    public function workOrderForms(): HasMany
+    {
+        return $this->hasMany(WorkOrderForm::class, 'work_order_id');
+    }
+
+    public function manpowerDetails(): HasMany
+    {
+        return $this->hasMany(ManpowerDetail::class, 'work_order_id');
     }
 }

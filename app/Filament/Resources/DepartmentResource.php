@@ -7,6 +7,7 @@ use App\Filament\Resources\DepartmentResource\RelationManagers;
 use App\Models\Department;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Forms\Components\Grid;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -25,20 +26,24 @@ class DepartmentResource extends Resource
     {
         return $form
             ->schema([
-                 Forms\Components\TextInput::make('name')
+                Forms\Components\TextInput::make('name')
                     ->label('Department Name')
                     ->required()
                     ->maxLength(255)
-                    ->rules(['unique:departments,name,{{record}}']),
+                    ->unique(
+                        table: 'departments',
+                        column: 'name',
+                        ignoreRecord: true
+                    )
+                    ->columnSpan('full'),
 
-                // Display name
                 Forms\Components\RichEditor::make('description')
                     ->label('Description')
-                     ->toolbarButtons([
+                    ->toolbarButtons([
                         'bold', 'italic', 'underline', 'strike', 'bulletList', 'orderedList', 'blockquote', 'link'
                     ])
-                    ->required()
-                    ->maxLength(100),
+                    ->nullable()
+                    ->columnSpan('full'),
             ]);
     }
 
@@ -53,6 +58,8 @@ class DepartmentResource extends Resource
 
                 Tables\Columns\TextColumn::make('description')
                     ->label('Description')
+                    ->limit(60)
+                    ->html()
                     ->toggleable(),
 
                 Tables\Columns\TextColumn::make('created_at')

@@ -36,5 +36,14 @@ class Requisition extends Model
     {
         return $this->hasMany(Requisitionable::class);
     }
+
+    protected static function booted(): void
+    {
+        static::creating(function ($model) {
+            if (empty($model->requested_by_id) && auth()->check()) {
+                $model->requested_by_id = auth()->id();
+            }
+        });
+    }
 }
 

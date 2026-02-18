@@ -9,4 +9,11 @@ use Filament\Resources\Pages\CreateRecord;
 class CreateDamageReport extends CreateRecord
 {
     protected static string $resource = DamageReportResource::class;
+
+    protected function mutateFormDataBeforeCreate(array $data): array
+    {
+        $data['reported_by_id'] = auth()->id();
+
+        return $data;
+    }
 }

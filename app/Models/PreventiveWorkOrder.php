@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class PreventiveWorkOrder extends Model
@@ -70,5 +71,15 @@ class PreventiveWorkOrder extends Model
     public function rejectedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'rejected_by');
+    }
+
+    public function workOrderForms(): HasMany
+    {
+        return $this->hasMany(WorkOrderForm::class, 'work_order_id');
+    }
+
+    public function manpowerDetails(): HasMany
+    {
+        return $this->hasMany(ManpowerDetail::class, 'work_order_id');
     }
 }

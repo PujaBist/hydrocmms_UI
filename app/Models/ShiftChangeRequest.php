@@ -38,18 +38,8 @@ class ShiftChangeRequest extends Model
         return $this->belongsTo(User::class, 'requester_id');
     }
 
-    public function roster(): BelongsTo
-    {
-        return $this->belongsTo(Roster::class, 'roster_id');
-    }
-
     public function targetShift(): BelongsTo
     {
         return $this->belongsTo(ShiftTemplate::class, 'target_shift_id');
-    }
-
-    public function swapWithRoster(): BelongsTo
-    {
-        return $this->belongsTo(Roster::class, 'swap_with_roster_id');
     }
 }

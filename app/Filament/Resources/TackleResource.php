@@ -51,7 +51,11 @@ class TackleResource extends Resource
                                 'equipments' => 'Equipments',
                             ])
                             ->default('tools')
-                            ->required(),
+                            ->required()
+                            ->reactive()
+                            ->afterStateUpdated(function (callable $set) {
+                                $set('inventory_type_id', null);
+                            }),
                     ]),
 
                 Forms\Components\Grid::make(3)
@@ -83,9 +87,25 @@ class TackleResource extends Resource
 
                 Forms\Components\Select::make('inventory_type_id')
                     ->label('Inventory Type')
-                    ->relationship('inventoryType', 'type_name')
+                    ->options(fn (callable $get) => \App\Models\InventoryType::where('type', $get('tackle_type') ?? 'tools')->pluck('type_name', 'id'))
                     ->searchable()
                     ->preload()
+                    ->reactive()
+                    ->createOptionForm([
+                        Forms\Components\TextInput::make('type_name')
+                            ->label('Type Name')
+                            ->required()
+                            ->maxLength(255),
+                    ])
+                    ->createOptionUsing(function (array $data, callable $get) {
+                        return \App\Models\InventoryType::create(array_merge($data, ['type' => $get('tackle_type') ?? 'tools']))->getKey();
+                    })
+                    ->editOptionForm([
+                        Forms\Components\TextInput::make('type_name')
+                            ->label('Type Name')
+                            ->required()
+                            ->maxLength(255),
+                    ])
                     ->nullable(),
 
                 Forms\Components\Select::make('location_parent')
@@ -154,16 +174,14 @@ class TackleResource extends Resource
                     ->sortable(),
             ])
             ->filters([
-                //
+                Tables\Filters\SelectFilter::make('inventory_type_id')
+                    ->label('Inventory Type')
+                    ->relationship('inventoryType', 'type_name'),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
-            ]);
+            ->bulkActions([]);
     }
 
     public static function getRelations(): array

@@ -18,7 +18,8 @@ class ShiftTemplateResource extends Resource
     protected static ?string $model = ShiftTemplate::class;
 
     protected static ?string $navigationGroup = 'Roster Management';
-    protected static ?int $navigationSort = 29;
+    protected static ?string $navigationLabel = 'Shift Blueprints';
+    protected static ?int $navigationSort = 35;
     protected static ?string $navigationIcon = 'heroicon-o-calendar';
 
     public static function form(Form $form): Form

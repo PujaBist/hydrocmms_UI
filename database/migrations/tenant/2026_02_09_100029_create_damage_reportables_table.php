@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('damage_reportables', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('damage_report_id')->constrained('damage_reports');
+            $table->foreignId('damage_report_id')->constrained('damage_reports')->onDelete('cascade');
             // Originally: public.inventory_category_enum
             $table->string('reportable_type');
             $table->unsignedBigInteger('reportable_id');

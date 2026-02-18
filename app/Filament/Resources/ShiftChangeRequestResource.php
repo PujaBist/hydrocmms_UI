@@ -17,8 +17,10 @@ class ShiftChangeRequestResource extends Resource
 {
     protected static ?string $model = ShiftChangeRequest::class;
 
+    protected static bool $shouldRegisterNavigation = false;
     protected static ?string $navigationGroup = 'Roster Management';
-    protected static ?int $navigationSort = 29;
+    protected static ?string $navigationLabel = 'Shift Change Requests';
+    protected static ?int $navigationSort = 37;
     protected static ?string $navigationIcon = 'heroicon-o-document-text';
 
     public static function form(Form $form): Form
@@ -38,14 +40,8 @@ class ShiftChangeRequestResource extends Resource
             ->filters([
                 //
             ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-            ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
-            ]);
+            ->actions([])
+            ->bulkActions([]);
     }
 
     public static function getRelations(): array
@@ -59,8 +55,6 @@ class ShiftChangeRequestResource extends Resource
     {
         return [
             'index' => Pages\ListShiftChangeRequests::route('/'),
-            'create' => Pages\CreateShiftChangeRequest::route('/create'),
-            'edit' => Pages\EditShiftChangeRequest::route('/{record}/edit'),
         ];
     }
 }

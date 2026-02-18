@@ -31,6 +31,19 @@ class Receipt extends Model
         'bill_date' => 'date',
     ];
 
+    /**
+     * Automatically set `entry_by` to the currently authenticated user
+     * when creating a receipt through the web UI.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function ($model) {
+            if (empty($model->entry_by) && auth()->check()) {
+                $model->entry_by = auth()->id();
+            }
+        });
+    }
+
     public function entryBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'entry_by');

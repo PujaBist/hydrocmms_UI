@@ -34,9 +34,4 @@ class ShiftTemplate extends Model
     {
         return $this->hasMany(ShiftRequirement::class, 'shift_template_id');
     }
-
-    public function rosters(): HasMany
-    {
-        return $this->hasMany(Roster::class, 'shift_id');
-    }
 }

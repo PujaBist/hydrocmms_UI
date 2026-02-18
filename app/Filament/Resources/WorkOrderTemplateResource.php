@@ -61,19 +61,27 @@ class WorkOrderTemplateResource extends Resource
                             ->options(fn () => Location::whereNull('parent_id')->pluck('location_name', 'id'))
                             ->reactive()
                             ->dehydrated(false)
+                            ->formatStateUsing(fn ($state, $record) => $record?->location?->parent_id)
+                            ->required()
                             ->afterStateUpdated(fn ($state, $set) => $set('location_id', null)),
 
                         Select::make('location_id')
                             ->label('Sublocation')
                             ->options(fn (callable $get) => Location::where('parent_id', $get('location_parent'))->pluck('location_name', 'id'))
                             ->searchable()
-                            ->nullable(),
+                            ->reactive()
+                            ->afterStateUpdated(fn ($state, $set) => $set('asset_id', null))
+                            ->required(),
 
                         Select::make('asset_id')
                             ->label('Asset')
-                            ->relationship('asset', 'asset_name')
+                            ->options(fn (callable $get) => $get('location_id') 
+                                ? Asset::where('location_id', $get('location_id'))->pluck('asset_name', 'id')
+                                : []
+                            )
                             ->searchable()
-                            ->nullable(),
+                            ->reactive()
+                            ->required(),
 
                         Select::make('schedule_type')
                             ->options([
@@ -235,11 +243,7 @@ class WorkOrderTemplateResource extends Resource
             ->actions([
                 Tables\Actions\EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
-            ]);
+            ->bulkActions([]);
     }
 
     public static function getRelations(): array

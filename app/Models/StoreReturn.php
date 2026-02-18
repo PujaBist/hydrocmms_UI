@@ -38,4 +38,13 @@ class StoreReturn extends Model
     {
         return $this->hasMany(\App\Models\StoreReturnable::class);
     }
+
+    protected static function booted(): void
+    {
+        static::creating(function ($model) {
+            if (empty($model->returned_by_id) && auth()->check()) {
+                $model->returned_by_id = auth()->id();
+            }
+        });
+    }
 }

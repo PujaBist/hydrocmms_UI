@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('report_number')->nullable();
             $table->text('description')->nullable();
+            $table->string('image_url')->nullable();
             $table->foreignId('reported_by_id')->constrained('users');
             $table->foreignId('approved_by_id')->nullable()->constrained('users');
             // Originally: public.damage_report_status_enum

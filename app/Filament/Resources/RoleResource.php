@@ -7,7 +7,9 @@ use App\Filament\Resources\RoleResource\RelationManagers;
 use App\Models\Role;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Forms\Components\Grid;
 use Filament\Resources\Resource;
+use Illuminate\Validation\Rule;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -29,18 +31,26 @@ class RoleResource extends Resource
                     ->label('Role name')
                     ->required()
                     ->maxLength(255)
-                    ->rules(['unique:roles,name,{{record}}']),
+                    ->unique(
+                        table: 'roles',
+                        column: 'name',
+                        ignoreRecord: true
+                    )
+                    ->columnSpan('full'),
 
                 Forms\Components\RichEditor::make('description')
                     ->label('Description')
                     ->toolbarButtons([
                         'bold', 'italic', 'underline', 'strike', 'bulletList', 'orderedList', 'blockquote', 'link'
                     ])
-                    ->nullable(),
+                    ->nullable()
+                    ->columnSpan('full'),
 
                 Forms\Components\CheckboxList::make('permissions')
                     ->relationship('permissions', 'name')
-                    ->columns(2),
+                    ->columns(2)
+                    ->columnSpan('full')
+                    ->searchable(),
             ]);
     }
 
@@ -56,11 +66,15 @@ class RoleResource extends Resource
                 Tables\Columns\TextColumn::make('description')
                     ->label('Description')
                     ->limit(60)
+                    ->html()
                     ->toggleable(),
 
-                Tables\Columns\TagsColumn::make('permissions.name')
+                Tables\Columns\TextColumn::make('permissions')
                     ->label('Permissions')
-                    ->separator(','),
+                    ->getStateUsing(function($record) {
+                        $count = $record->permissions()->count();
+                        return $count . ' permission' . ($count !== 1 ? 's' : '');
+                    }),
 
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('Created')

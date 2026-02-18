@@ -16,7 +16,7 @@ class SpareResource extends Resource
 
     protected static ?string $navigationGroup = 'Inventory';
     protected static ?string $navigationLabel = 'Spares';
-    protected static ?string $navigationIcon = 'heroicon-o-wrench';
+    protected static ?string $navigationIcon = 'heroicon-o-puzzle-piece';
     protected static ?int    $navigationSort  = 13;
 
     public static function form(Form $form): Form
@@ -102,11 +102,30 @@ class SpareResource extends Resource
                     ->preserveFilenames()
                     ->nullable(),
 
+                // ensure consumable_type is always set for spares (avoids DB error when column is non-nullable)
+                // Forms\Components\Hidden::make('consumable_type')
+                //     ->default('spares'),
+
                 Forms\Components\Select::make('inventory_type_id')
                     ->label('Inventory Type')
-                    ->relationship('inventoryType', 'type_name')
+                    ->options(fn () => \App\Models\InventoryType::where('type', 'spares')->pluck('type_name', 'id'))
                     ->searchable()
                     ->preload()
+                    ->createOptionForm([
+                        Forms\Components\TextInput::make('type_name')
+                            ->label('Type Name')
+                            ->required()
+                            ->maxLength(255),
+                    ])
+                    ->createOptionUsing(function (array $data) {
+                        return \App\Models\InventoryType::create(array_merge($data, ['type' => 'spares']))->getKey();
+                    })
+                    ->editOptionForm([
+                        Forms\Components\TextInput::make('type_name')
+                            ->label('Type Name')
+                            ->required()
+                            ->maxLength(255),
+                    ])
                     ->nullable(),
 
                 Forms\Components\Select::make('location_parent')
@@ -179,16 +198,14 @@ class SpareResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
+                Tables\Filters\SelectFilter::make('inventory_type_id')
+                    ->label('Inventory Type')
+                    ->relationship('inventoryType', 'type_name'),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
-            ]);
+            ->bulkActions([]);
     }
 
     public static function getRelations(): array

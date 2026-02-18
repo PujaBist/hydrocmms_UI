@@ -2,7 +2,10 @@
 
 namespace App\Filament\Widgets;
 
+use App\Models\PreventiveWorkOrder;
+use App\Models\CorrectiveWorkOrder;
 use Filament\Widgets\ChartWidget;
+use Carbon\Carbon;
 
 class WorkOrdersMonitoring extends ChartWidget
 {
@@ -12,12 +15,34 @@ class WorkOrdersMonitoring extends ChartWidget
 
     protected function getData(): array
     {
-        // Dummy data for weekly monitoring chart
-        $labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-        $preventiveOpened = [2, 3, 2, 4, 1, 3, 2];
-        $preventiveClosed = [1, 0, 1, 0, 1, 0, 0];
-        $correctiveOpened = [0, 1, 0, 2, 1, 0, 1];
-        $correctiveClosed = [0, 0, 0, 1, 0, 0, 0];
+        // Build labels dynamically so they match the actual dates being queried
+        $labels = [];
+        
+        // Get data for the past 7 days
+        $preventiveOpened = [];
+        $preventiveClosed = [];
+        $correctiveOpened = [];
+        $correctiveClosed = [];
+        
+        for ($i = 6; $i >= 0; $i--) {
+            $date = Carbon::now()->subDays($i)->startOfDay();
+            $labels[] = $date->format('D'); // label matches the actual date being counted
+            $nextDate = $date->copy()->endOfDay();
+            
+            // Preventive Work Orders created on this day
+            $preventiveOpened[] = PreventiveWorkOrder::whereBetween('created_at', [$date, $nextDate])->count();
+            
+            // Preventive Work Orders completed on this day
+            $preventiveClosed[] = PreventiveWorkOrder::whereIn('status', ['completed', 'closed'])
+                ->whereBetween('updated_at', [$date, $nextDate])->count();
+            
+            // Corrective Work Orders created on this day
+            $correctiveOpened[] = CorrectiveWorkOrder::whereBetween('created_at', [$date, $nextDate])->count();
+            
+            // Corrective Work Orders completed on this day
+            $correctiveClosed[] = CorrectiveWorkOrder::whereIn('status', ['completed', 'closed'])
+                ->whereBetween('updated_at', [$date, $nextDate])->count();
+        }
 
         return [
             'datasets' => [

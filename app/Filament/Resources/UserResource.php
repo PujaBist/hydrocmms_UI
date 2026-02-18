@@ -7,6 +7,7 @@ use App\Filament\Resources\UserResource\RelationManagers;
 use App\Models\User;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Forms\Components\Grid;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -26,51 +27,66 @@ class UserResource extends Resource
     {
         return $form
             ->schema([
-                // Username (maps to `name` column)
-                Forms\Components\TextInput::make('name')
-                    ->label('Username')
-                    ->required()
-                    ->maxLength(255),
+                Grid::make(2)->schema([
+                    // Username (maps to `name` column)
+                    Forms\Components\TextInput::make('name')
+                        ->label('Username')
+                        ->required()
+                        ->maxLength(255)
+                        ->unique(
+                            table: 'users',
+                            column: 'name',
+                            ignoreRecord: true
+                        ),
 
-                // Display name
-                Forms\Components\TextInput::make('display_name')
-                    ->label('Display name')
-                    ->required()
-                    ->maxLength(100),
+                    // Display name
+                    Forms\Components\TextInput::make('display_name')
+                        ->label('Display Name')
+                        ->required()
+                        ->maxLength(100),
 
-                // Email address
-                Forms\Components\TextInput::make('email')
-                    ->email()
-                    ->label('Email address')
-                    ->required()
-                    ->maxLength(255),
+                    // Email address
+                    Forms\Components\TextInput::make('email')
+                        ->email()
+                        ->label('Email Address')
+                        ->required()
+                        ->maxLength(255)
+                        ->unique(
+                            table: 'users',
+                            column: 'email',
+                            ignoreRecord: true
+                        ),
 
-                // Password (required on create, optional on edit)
-                Forms\Components\TextInput::make('password')
-                    ->label('Password')
-                    ->password()
-                    ->maxLength(255)
-                    ->required(fn ($get) => $get('id') === null)
-                    ->dehydrated(fn($state) => filled($state))
-                    ->dehydrateStateUsing(fn($state) => $state ? Hash::make($state) : null),
+                    // Password (required on create, optional on edit)
+                    Forms\Components\TextInput::make('password')
+                        ->label('Password')
+                        ->password()
+                        ->maxLength(255)
+                        ->required(fn ($get) => $get('id') === null)
+                        ->dehydrated(fn($state) => filled($state))
+                        ->dehydrateStateUsing(fn($state) => $state ? Hash::make($state) : null),
 
-                // Phone number
-                Forms\Components\TextInput::make('phone')
-                    ->label('Phone number')
-                    ->tel()
-                    ->maxLength(20),
+                    // Phone number
+                    Forms\Components\TextInput::make('phone')
+                        ->label('Phone No.')
+                        ->tel()
+                        ->maxLength(20)
+                        ->columnSpan(1),
 
-                // Roles (checkbox list from roles relationship)
-                Forms\Components\CheckboxList::make('roles')
-                    ->relationship('roles', 'name')
-                    ->columns(2),
+                    // Roles (checkbox list from roles relationship)
+                    Forms\Components\CheckboxList::make('roles')
+                        ->relationship('roles', 'name')
+                        ->columns(2)
+                        ->columnSpan(2),
 
-                // Department (single dropdown)
-                Forms\Components\Select::make('department_id')
-                    ->label('Department')
-                    ->relationship('department', 'name')
-                    ->searchable()
-                    ->preload(),
+                    // Department (single dropdown)
+                    Forms\Components\Select::make('department_id')
+                        ->label('Department')
+                        ->relationship('department', 'name')
+                        ->searchable()
+                        ->preload()
+                        ->columnSpan(2),
+                ])->columns(2),
             ]);
     }
 

@@ -208,19 +208,36 @@ class CorrectiveWorkOrderResource extends Resource
     {
         return $table
             ->columns([
-                //
+                Tables\Columns\TextColumn::make('id')->label('WO ID')->sortable(),
+                Tables\Columns\TextColumn::make('title')
+                    ->label('Title')
+                    ->searchable()
+                    ->sortable()
+                    ->toggleable(),
+                Tables\Columns\TextColumn::make('priority')
+                    ->label('Priority')
+                    ->sortable()
+                    ->toggleable(),
+                Tables\Columns\TextColumn::make('location.location_name')
+                    ->label('Location')
+                    ->sortable()
+                    ->toggleable(),
+                Tables\Columns\TextColumn::make('asset.asset_name')
+                    ->label('Asset')
+                    ->sortable()
+                    ->toggleable(),
+                Tables\Columns\TextColumn::make('status')
+                    ->label('Status')
+                    ->sortable(),
             ])
             ->filters([
                 //
             ])
             ->actions([
-                // Tables\Actions\EditAction::make(),
+                Tables\Actions\ViewAction::make(),
+                Tables\Actions\EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
-            ]);
+            ->bulkActions([]);
     }
 
     public static function getRelations(): array
@@ -234,10 +251,8 @@ class CorrectiveWorkOrderResource extends Resource
     {
         return [
             'index' => Pages\ListCorrectiveWorkOrders::route('/'),
-            'open' => Pages\ListCorrectiveWorkOrdersOpen::route('/open'),
-            'closed' => Pages\ListCorrectiveWorkOrdersClosed::route('/closed'),
-            'verified' => Pages\ListCorrectiveWorkOrdersVerified::route('/verified'),
             'create' => Pages\CreateCorrectiveWorkOrder::route('/create'),
+            'view' => Pages\ViewCorrectiveWorkOrder::route('/{record}/view'),
             // 'edit' => Pages\EditCorrectiveWorkOrder::route('/{record}/edit'),
         ];
     }

@@ -39,4 +39,13 @@ class DamageReport extends Model
     {
         return $this->hasMany(\App\Models\DamageReportable::class);
     }
+
+    protected static function booted(): void
+    {
+        static::creating(function ($model) {
+            if (empty($model->reported_by_id) && auth()->check()) {
+                $model->reported_by_id = auth()->id();
+            }
+        });
+    }
 }

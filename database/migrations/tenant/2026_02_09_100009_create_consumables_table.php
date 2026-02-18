@@ -23,8 +23,6 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->foreignId('location_id')->nullable()->constrained('locations');
             $table->foreignId('inventory_type_id')->nullable()->constrained('inventory_types');
-            // Originally: public.consumable_type_enum
-            $table->string('consumable_type');
             $table->decimal('price', 10, 2)->default(0.00);
             $table->integer('min_stock')->default(0);
             $table->integer('stock')->default(0);

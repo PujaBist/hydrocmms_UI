@@ -11,6 +11,7 @@ use App\Models\Tackle;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Forms\Components\Grid;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
@@ -35,14 +36,15 @@ class DamageReportResource extends Resource
     {
         return $form
             ->schema([
+                Hidden::make('reported_by_id')->default(fn () => auth()->id()),
+
                 RichEditor::make('description')
                     ->label('Description of Damage')
                     ->required(),
 
                 FileUpload::make('image_url')
-                    ->label('Upload Images (Optional) — you may select multiple files')
+                    ->label('Upload Image (Optional)')
                     ->image()
-                    ->multiple()
                     ->directory('damage_reports')
                     ->preserveFilenames()
                     ->nullable(),
@@ -96,19 +98,34 @@ class DamageReportResource extends Resource
     {
         return $table
             ->columns([
-                //
+                Tables\Columns\TextColumn::make('report_number')->label('Ref')->sortable(),
+                Tables\Columns\TextColumn::make('description')
+                    ->label('Description')
+                    ->limit(60)
+                    ->html(),
+                Tables\Columns\TextColumn::make('reportedBy.name')->label('Reported By')->sortable(),
+                Tables\Columns\BadgeColumn::make('status')
+                    ->label('Status')
+                    ->formatStateUsing(fn ($state) => [
+                        'pending' => 'Pending',
+                        'approved' => 'Approved',
+                        'rejected' => 'Rejected',
+                    ][$state] ?? $state)
+                    ->colors(['pending' => 'warning','approved' => 'success','rejected' => 'danger'])
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('created_at')->label('Created')->dateTime()->sortable(),
             ])
             ->filters([
-                //
+                Tables\Filters\SelectFilter::make('status')->options([
+                    'pending' => 'Pending',
+                    'approved' => 'Approved',
+                    'rejected' => 'Rejected',
+                ])
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
-            ]);
+            ->bulkActions([]);
     }
 
     public static function getRelations(): array

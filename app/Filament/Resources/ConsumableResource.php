@@ -98,9 +98,24 @@ class ConsumableResource extends Resource
 
                 Forms\Components\Select::make('inventory_type_id')
                     ->label('Inventory Type')
-                    ->relationship('inventoryType', 'type_name')
+                    ->options(fn () => \App\Models\InventoryType::where('type', 'consumables')->pluck('type_name', 'id'))
                     ->searchable()
                     ->preload()
+                    ->createOptionForm([
+                        Forms\Components\TextInput::make('type_name')
+                            ->label('Type Name')
+                            ->required()
+                            ->maxLength(255),
+                    ])
+                    ->createOptionUsing(function (array $data) {
+                        return \App\Models\InventoryType::create(array_merge($data, ['type' => 'consumables']))->getKey();
+                    })
+                    ->editOptionForm([
+                        Forms\Components\TextInput::make('type_name')
+                            ->label('Type Name')
+                            ->required()
+                            ->maxLength(255),
+                    ])
                     ->nullable(),
 
                 // Location + Sublocation (UI: choose parent location, then sublocation)
@@ -175,16 +190,14 @@ class ConsumableResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
+                Tables\Filters\SelectFilter::make('inventory_type_id')
+                    ->label('Inventory Type')
+                    ->relationship('inventoryType', 'type_name'),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
-            ]);
+            ->bulkActions([]);
     }
 
     public static function getRelations(): array

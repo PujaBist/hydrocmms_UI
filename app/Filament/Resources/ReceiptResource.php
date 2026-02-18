@@ -36,6 +36,8 @@ class ReceiptResource extends Resource
     {
         return $form
             ->schema([
+                Hidden::make('entry_by')->default(fn () => auth()->id()),
+
                 Grid::make(2)
                     ->schema([
                         TextInput::make('receipt_number')
@@ -134,19 +136,40 @@ class ReceiptResource extends Resource
     {
         return $table
             ->columns([
-                //
+                Tables\Columns\TextColumn::make('receipt_number')->label('Ref')->sortable(),
+                Tables\Columns\TextColumn::make('bill_date')->label('Bill Date')->date()->sortable(),
+                Tables\Columns\TextColumn::make('bill_amount')->label('Amount')->formatStateUsing(fn($state) => number_format($state, 2))->sortable(),
+                Tables\Columns\TextColumn::make('payment_method')->label('Payment')->sortable(),
+                Tables\Columns\TextColumn::make('entryBy.name')->label('Entered By')->sortable(),
+                Tables\Columns\BadgeColumn::make('status')
+                    ->label('Status')
+                    ->formatStateUsing(fn ($state) => [
+                        'pending' => 'Pending',
+                        'approved' => 'Approved',
+                        'paid' => 'Paid',
+                        'rejected' => 'Rejected',
+                    ][$state] ?? $state)
+                    ->colors([
+                        'pending' => 'warning',
+                        'approved' => 'success',
+                        'paid' => 'success',
+                        'rejected' => 'danger',
+                    ])
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('created_at')->label('Created')->dateTime()->sortable(),
             ])
             ->filters([
-                //
+                Tables\Filters\SelectFilter::make('status')->options([
+                    'pending' => 'Pending',
+                    'approved' => 'Approved',
+                    'paid' => 'Paid',
+                    'rejected' => 'Rejected',
+                ]),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
-            ]);
+            ->bulkActions([]);
     }
 
     public static function getRelations(): array

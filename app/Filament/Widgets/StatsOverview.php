@@ -2,6 +2,10 @@
 
 namespace App\Filament\Widgets;
 
+use App\Models\Asset;
+use App\Models\Consumable;
+use App\Models\PreventiveWorkOrder;
+use App\Models\CorrectiveWorkOrder;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 
@@ -9,12 +13,12 @@ class StatsOverview extends BaseWidget
 {
     protected function getStats(): array
     {
-        // Dummy data for dashboard
-        $totalWorkOrders = 18;
-        $activeAssets = 7;
-        $scrapAssets = 2;
-        $totalConsumables = 2;
-        $lowStockItems = 1;
+        // Fetch real data from database
+        $totalWorkOrders = PreventiveWorkOrder::count() + CorrectiveWorkOrder::count();
+        $activeAssets = Asset::where('asset_condition', 'active')->count();
+        $scrapAssets = Asset::where('asset_condition', 'scrap')->count();
+        $totalConsumables = Consumable::count();
+        $lowStockItems = Consumable::whereRaw('stock < min_stock')->count();
 
         return [
             Stat::make('Total Work Orders', $totalWorkOrders)

@@ -12,6 +12,7 @@ use App\Models\InventoryType;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Forms\Components\Grid;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Repeater;
@@ -34,6 +35,8 @@ class StoreReturnResource extends Resource
     {
         return $form
             ->schema([
+                Hidden::make('returned_by_id')->default(fn () => auth()->id()),
+
                 Grid::make(2)
                     ->schema([
                         TextInput::make('return_number')
@@ -106,19 +109,30 @@ class StoreReturnResource extends Resource
     {
         return $table
             ->columns([
-                //
+                Tables\Columns\TextColumn::make('return_number')->label('Ref')->sortable(),
+                Tables\Columns\TextColumn::make('requisition.requisition_number')->label('Requisition')->sortable(),
+                Tables\Columns\TextColumn::make('returnedBy.name')->label('Returned By')->sortable(),
+                Tables\Columns\BadgeColumn::make('status')->label('Status')
+                    ->formatStateUsing(fn ($state) => [
+                        'pending' => 'Pending',
+                        'processed' => 'Processed',
+                        'rejected' => 'Rejected',
+                    ][$state] ?? $state)
+                    ->colors(['pending' => 'warning','processed' => 'success','rejected' => 'danger'])
+                    ->sortable(),
+                Tables\Columns\TextColumn::make('created_at')->label('Created')->dateTime()->sortable(),
             ])
             ->filters([
-                //
+                Tables\Filters\SelectFilter::make('status')->options([
+                    'pending' => 'Pending',
+                    'processed' => 'Processed',
+                    'rejected' => 'Rejected',
+                ])
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
-            ]);
+            ->bulkActions([]);
     }
 
     public static function getRelations(): array

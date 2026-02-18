@@ -40,16 +40,10 @@ class ExtraItemResource extends Resource
                     ->nullable(),
 
                 // Inventory code row (left column)
-                Forms\Components\Grid::make(2)
-                    ->schema([
-                        Forms\Components\TextInput::make('inventory_code')
-                            ->label('Inventory Code')
-                            ->maxLength(150)
-                            ->nullable(),
-
-                        Forms\Components\Placeholder::make('empty')
-                            ->content(''),
-                    ]),
+                Forms\Components\TextInput::make('inventory_code')
+                    ->label('Inventory Code')
+                    ->maxLength(150)
+                    ->nullable(),
 
                 Forms\Components\Grid::make(3)
                     ->schema([
@@ -79,9 +73,24 @@ class ExtraItemResource extends Resource
 
                 Forms\Components\Select::make('inventory_type_id')
                     ->label('Inventory Type')
-                    ->relationship('inventoryType', 'type_name')
+                    ->options(fn () => \App\Models\InventoryType::where('type', 'extra_items')->pluck('type_name', 'id'))
                     ->searchable()
                     ->preload()
+                    ->createOptionForm([
+                        Forms\Components\TextInput::make('type_name')
+                            ->label('Type Name')
+                            ->required()
+                            ->maxLength(255),
+                    ])
+                    ->createOptionUsing(function (array $data) {
+                        return \App\Models\InventoryType::create(array_merge($data, ['type' => 'extra_items']))->getKey();
+                    })
+                    ->editOptionForm([
+                        Forms\Components\TextInput::make('type_name')
+                            ->label('Type Name')
+                            ->required()
+                            ->maxLength(255),
+                    ])
                     ->nullable(),
 
                 Forms\Components\Select::make('location_parent')
@@ -150,16 +159,14 @@ class ExtraItemResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
+                Tables\Filters\SelectFilter::make('inventory_type_id')
+                    ->label('Inventory Type')
+                    ->relationship('inventoryType', 'type_name'),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
             ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
-                ]),
-            ]);
+            ->bulkActions([]);
     }
 
     public static function getRelations(): array
