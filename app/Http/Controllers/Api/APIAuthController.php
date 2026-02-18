@@ -38,6 +38,7 @@ class APIAuthController extends Controller
                 'hardware_id' => ['Invalid hardware ID.'],
             ]);
         }
+        $expirationIntensity = 0;
 
         // Check if the subscription has expired.
         if ($tenant->subscription_ends && Carbon::parse($tenant->subscription_ends)->isPast()) {
@@ -50,17 +51,23 @@ class APIAuthController extends Controller
                 $expirationIntensity = 2;
             } elseif ($weeksExpired >= 4) {
                 $expirationIntensity = 3;
+                return response()->json([
+                    'message' => 'Your subscription has expired for ' . round($weeksExpired) . ' weeks.',
+                    'expiration_intensity' => $expirationIntensity,
+                ], 402);
             }
-
-            return response()->json([
-                'message' => 'Your subscription has expired for ' . round($weeksExpired) . ' weeks.',
-                'expiration_intensity' => $expirationIntensity,
-            ], 402);
         }
 
         $tenant->tokens()->delete();
         $token = $tenant->createToken('tenant-token')->plainTextToken;
 
+        if($expirationIntensity > 0){
+            return response()->json([
+                'message' => 'Authentication successful. Your subscription has expired for ' . round($weeksExpired) . ' weeks.',
+                'token' => $token,
+                'expiration_intensity' => $expirationIntensity,
+            ], 200);
+        }
         return response()->json([
             'message' => 'Authentication successful.',
             'token' => $token,
