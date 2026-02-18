@@ -68,7 +68,7 @@ class SyncController extends Controller
                     // Before syncing, set sync to false for all existing records in the table.
                     // This helps identify records that are no longer in the source data.
                     if (Schema::hasColumn($tableName, 'sync')) {
-                        DB::table($tableName)->update(['sync' => false]);
+                        DB::table($tableName)->update(['sync' => true]);
                     }
 
                     $response[$tableName] = [];
